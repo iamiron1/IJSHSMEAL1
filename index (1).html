@@ -426,12 +426,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     return {core:core, blob:(core + notes.join("")).replace(/\s+/g,"")};
   }
   function hasProtein(n){
-    return /닭|치킨|오리|돼지|소고기|쇠고기|갈비|삼겹|목살|등심|안심|사태|동파|베이컨|소시지|스팸|고등어|갈치|오징어|낙지|새우|해물|연어|장어|코다리|임연수|조기(?!밥)|삼치|가자미|아귀|문어|쭈꾸미|골뱅이|전복|게살|꽃게|순대|곱창|너겟|폭립|돈육|돈까|참치|훈제|장각|한우|우삼겹|항정|차돌|파닭/.test(n);
+    return /닭|치킨|오리|돼지|소고기|쇠고기|갈비|삼겹|목살|등심|안심|사태|동파|베이컨|소시지|스팸|고등어|갈치|오징어|낙지|새우|해물|연어|장어|코다리|임연수|조기(?!밥)|삼치|가자미|아귀|문어|쭈꾸미|골뱅이|전복|게살|꽃게|관자|조개|순대|곱창|너겟|폭립|돈육|돈까|참치|훈제|장각|한우|우삼겹|항정|차돌|파닭/.test(n);
   }
   /* 빵·과자 이름에 치킨, 샐러드가 들어 있어도 디저트로 본다. 감바스+바게트처럼 요리에 곁들인 빵은 빼 둔다. */
   function isBakedDessert(n){
     if(/[+&／/]/.test(n) && /감바스|스테이크|까스|카츠|돈까|탕수|강정|구이|찜|볶음/.test(n)) return false;
-    return /모닝빵|식빵|바게트|스콘|머핀|와플|도넛|도너츠|크루아상|베이글|카스테라|붕어빵|호떡|츄러스|파배기|패스추리|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|빵$/.test(n);
+    if(/꽃빵/.test(n)) return false;
+    return /모닝빵|식빵|바게트|스콘|머핀|와플|도넛|도너츠|크루아상|크로와상|베이글|카스테라|붕어빵|호떡|츄러스|츄이스티|파배기|패스추리|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|토스트|빵$/.test(n);
   }
   function isKimchiSide(n){
     if(!/(김치|깍두기|겉절이|석박지|동치미|오이소박이|나박김치)/.test(n)) return false;
@@ -451,26 +452,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       var p = dishParts(name), n = p.core, b = p.blob;
       var soup = 0, main = 0, dessert = 0, soupLabel = "국";
       if(!isKimchiSide(n) && !isPlainRice(n) && !isCondiment(n)){
-        if(/찌개|찌게|전골/.test(b)){ soup = 5; soupLabel = "찌개"; }
+        if(/찌개|찌게|전골|짜글이/.test(b)){ soup = 5; soupLabel = "찌개"; }
         else if(/스프|수프/.test(b)){ soup = 5; soupLabel = "스프"; }
         else if(/탕/.test(b) && !/탕수|그라탕|탕평/.test(b)){ soup = 5; soupLabel = "탕"; }
         else if(/육개장/.test(b)){ soup = 5; soupLabel = "국"; }
         else if(/죽/.test(n) && !/죽순/.test(n)){ soup = 5; soupLabel = "죽"; }
         else if(/국/.test(b.replace(/중국|태국|미국|영국|프랑스|독일/g,"")) && !/국수|떡볶/.test(b)){ soup = 5; soupLabel = "국"; }
-        else if(/(칼국수|쌀국수|잔치국수|우동|라면|짬뽕|수제비)/.test(b) && !/비빔|볶음|쫄/.test(b)){ soup = 4.5; soupLabel = "국"; }
+        else if(/(칼국수|쌀국수|잔치국수|초계국수|우동|라면|짬뽕|수제비)/.test(b) && !/비빔|볶음|쫄/.test(b)){ soup = 4.5; soupLabel = "국"; }
 
-        if(/요구르트|요거트|요거|요플레|야쿠르트|유산균/.test(b)) dessert = 5;
-        else if(/주스|쥬스|에이드|스무디|라떼|식혜|수정과|두유|비타500/.test(b)) dessert = 5;
+        if(/요구르트|요거트|요거|요플레|야쿠르트|유산균|액티비아/.test(b)) dessert = 5;
+        else if(/주스|쥬스|에이드|스무디|라떼|식혜|수정과|두유|비타500|미닛메이드|조이애플|트로피컬|소다|라이블리|시트러스/.test(b)) dessert = 5;
         else if(/음료/.test(b)) dessert = 4.5;
         else if(/우유/.test(b) && !/튀김|볶음|구이|조림|국|찌개|탕/.test(n)) dessert = 5;
-        else if(/케이크|쿠키|타르트|푸딩|아이스크림|빙수|마카롱|도넛|도너츠|와플|붕어빵|호떡|카스테라|브라우니|머핀|스콘|크루아상|베이글|과자|스낵|초콜릿|초코볼|젤리|사탕|캔디|빼빼로|빼로|웨하스|양갱|약과|한과|인절미|경단|모나카|설기|시루떡|꿀떡|백설기|증편|찰떡|빵$|츄러스|파이|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|바게트|모닝빵|파배기|꿀호두|허니꿀/.test(b)) dessert = 5;
+        else if(/케이크|케익|쿠키|타르트|푸딩|아이스크림|빙수|마카롱|도넛|도너츠|와플|붕어빵|호떡|카스테라|브라우니|머핀|스콘|크루아상|크로와상|베이글|과자|스낵|초콜릿|초코볼|초코샌드|젤리|젤라또|젤라토|쁘띠첼|사탕|캔디|빼빼로|빼로|웨하스|양갱|약과|한과|인절미|경단|모나카|모카번|설기|시루떡|꿀떡|백설기|증편|찰떡|빵$|츄러스|츄이스티|파이|토스트|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|새우칩|바게트|모닝빵|파배기|아이스슈|비스킷|꿀호두|허니꿀/.test(b) && !/꽃빵/.test(n)) dessert = 5;
         else if(/떡$/.test(n) && !/떡볶|떡갈비|떡국|소떡/.test(n)) dessert = 4.5;
-        else if(/(바나나|사과|귤|오렌지|포도|딸기|수박|참외|멜론|키위|단감|홍시|감귤|한라봉|샤인머스캣|머스캣|망고|파인애플|복숭아|자두|체리|블루베리|황금향|천혜향|레드향|석류|자몽|청포도|거봉|골드키위|참다래|라즈베리|무화과|애플망고)/.test(b)) dessert = 4.5;
+        else if(/(바나나|사과|귤|오렌지|포도|딸기|수박|참외|멜론|메론|키위|단감|홍시|감귤|밀감|한라봉|샤인머스캣|머스캣|망고|파인애플|복숭아|자두|체리|블루베리|황금향|천혜향|레드향|석류|자몽|청포도|거봉|골드키위|참다래|라즈베리|무화과|애플망고)/.test(b)) dessert = 4.5;
+        else if(/우리매실|매실음료|매실차|마시는샐러드/.test(b)) dessert = 4.5;
 
         if(isBakedDessert(n)) dessert = 5;
         if(/[+&／/]/.test(n) && /바게트|모닝빵|식빵|빵/.test(n)) dessert = 0;
         if(/스테이크|함박|스케이크/.test(n) && !isBakedDessert(n)) dessert = 0;
-        if(/무침|나물|샐러드|장아찌|피클|단무지/.test(n) && !isBakedDessert(n)) dessert = 0;
+        if(/무침|나물|샐러드|장아찌|피클|단무지/.test(n) && !isBakedDessert(n) && !/마시는|드링크/.test(n)) dessert = 0;
         if(/볶음|구이|튀김|찜|찌개|국|탕|밥|조림/.test(n) && dessert && !isBakedDessert(n) && !/빵|케이크|쿠키|주스|쥬스|요구르트|요거|음료|우유|아이스크림|설기|파이|푸딩|와플|도넛|붕어빵|떡$|빼로|팝콘|오란다|프링글스|비타500/.test(b)) dessert = 0;
         if(/떡$/.test(n) && hasProtein(n) && !/설기|케이크|꿀|약과|호떡|인절미|경단|빵/.test(n)) dessert = 0;
 
@@ -478,10 +480,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
         if(/구이|강정|튀김|덴푸라|바사삭/.test(b)) main += 3;
         if(/찜/.test(b) && !/계란찜|달걀찜/.test(b)) main += 3;
         if(/떡볶/.test(b)) main += 5;
-        else if(/볶음/.test(b)) main += 2;
+        else if(/볶음/.test(b)) main += hasProtein(n) ? 3 : 2;
         if(/덮밥|비빔밥|볶음밥|알밥|오므라이스|하이라이스/.test(n)) main += 4;
-        if(/카레|파스타|스파게티|리조또|필라프|샌드위치|버거|햄버그/.test(b)) main += 4;
-        if(/피자(?!설기)/.test(n)) main += 4;
+        if(/리조또|필라프|샌드위치|버거|햄버그/.test(b)) main += 4;
+        if(/카레|커리|파스타|스파게티|피자(?!설기)|마호크|통닭|닭다리|칠리새우|크림새우|너비아니|고추잡채|오믈렛|짜장면|뇨끼/.test(n)) main += 5;
         if(/불닭/.test(n) && !/버섯|무침|나물|만두|덮밥|볶음밥|비빔밥/.test(n)) main += 5;
         if(/파닭|콤보|멘보샤|동파육|분짜|피쉬앤칩|피시앤칩|오꼬노미야끼|오코노미야키|오코노미야끼/.test(b)) main += 5;
         if(/꼬치/.test(n) && hasProtein(n)) main += 3;
@@ -489,7 +491,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
         if(/조림/.test(n) && hasProtein(n)) main += 2;
         if(/마라|샹궈|샤브|훠궈/.test(b)) main += 4;
         if(/전$/.test(n)) main += 2;
-        if(/무침|나물|샐러드|장아찌|피클|단무지|김자반|멸치|진미|어묵|맛살|시금치|콩나물|냉채|야채찜/.test(n)) main -= 5;
+        if(/무침|나물|샐러드|장아찌|피클|단무지|김자반|멸치|진미|어묵|맛살|시금치|콩나물|냉채|야채찜/.test(n) && !/구이|찜|볶음|튀김|까스|카츠|스테이크|조림|강정|너비아니/.test(n)) main -= 5;
         if(/계란찜|달걀찜|계란말이|계란후라이|계란프라이|스크램블|달걀후라이/.test(n)) main = 0;
         if(/감자조림|두부조림|멸치조림|콩조림|우엉조림|메추리알조림|어묵조림/.test(n)) main = 0;
         if(isBakedDessert(n)) main = 0;
@@ -522,7 +524,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       var top = items[mainIdx[0]].main;
       mainIdx.forEach(function(i, n){
         if(n === 0) return;
-        if(n > 1 || items[i].main < 5 || top - items[i].main > 4) roles[i] = "";
+        if(n > 2 || items[i].main < 5) roles[i] = "";
       });
     }
     var desIdx = idxs(function(r){ return r === "디저트"; });
