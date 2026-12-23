@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "destination": "https://iamiron1.github.io/IJSHSMEAL1/index%20(1).html",
+      "permanent": false
+    }
+  ]
+}
