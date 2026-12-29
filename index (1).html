@@ -1222,7 +1222,8 @@ body.memo-mode .memo-view{
     });
     days.forEach(function(d, i){
       var k = ymd(d), lb = offLabel(k);
-      if(lb){ html += off(i, SLOTS.length, lb); return; }
+      var hasMeal = SLOTS.some(function(sl){ return !!(mealMap[k] && mealMap[k][sl.code]); });
+      if(lb && !hasMeal){ html += off(i, SLOTS.length, lb); return; }
       SLOTS.forEach(function(sl, si){
         var row = (mealMap[k] || {})[sl.code];
         html += '<div class="gm ' + sl.key + (k === todayKey ? ' today' : '') + '" style="grid-column:' + (i+2) + ';grid-row:' + (si+2)
