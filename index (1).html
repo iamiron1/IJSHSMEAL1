@@ -36,16 +36,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 72px;}
 
 /* 헤더 */
-.bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:8px;min-height:48px;}
-.school{font-size:15px;color:var(--ink);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:48px;}
+.bar-r{display:flex;align-items:center;gap:6px;}
+.school{font-size:15px;color:var(--ink);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;}
 .school b{font-weight:500;color:var(--ink);}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--card);
   display:grid;place-items:center;cursor:pointer;transition:transform .15s;}
-.cap{width:76px;height:44px;border:0;border-radius:999px;background:var(--card);color:var(--ink);
+.cap{min-width:74px;height:44px;padding:0 13px;border:0;border-radius:999px;background:var(--card);color:var(--ink);
   display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500;cursor:pointer;
-  transition:transform .15s,opacity .2s;}
+  transition:transform .15s,opacity .2s,background .2s,color .2s;white-space:nowrap;}
 .cap:active{transform:scale(.94);}
 .cap.away{opacity:0;pointer-events:none;}
+.cap-memo[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);}
+@media (max-width:480px){
+  .cap{min-width:66px;padding:0 10px;font-size:13px;}
+  .cap-memo{min-width:44px;width:44px;padding:0;}
+  .cap-memo span{display:none;}
+}
 .icon:active,.pill:active{transform:scale(.94);}
 .navmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;}
 .dline{display:flex;align-items:center;justify-content:center;gap:8px;}
@@ -66,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .strip::-webkit-scrollbar{display:none;}
 .sd{position:relative;flex:none;width:var(--sz);height:var(--sz);border-radius:999px;border:0;background:var(--card);color:var(--ink2);
   display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;cursor:pointer;
-  font-size:15px;font-weight:500;
+  font-size:clamp(12px,3.7vw,15px);font-weight:500;
   transition:width .5s cubic-bezier(.34,1.3,.5,1),background .3s,color .3s,transform .15s;}
 .sd .w{max-width:1.6em;opacity:1;overflow:hidden;
   transition:max-width .5s cubic-bezier(.34,1.3,.5,1),opacity .25s;}
@@ -102,7 +109,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .period .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
   background:var(--acc-s);color:var(--acc);font-size:13px;font-weight:700;}
 .period .s{font-size:15px;font-weight:500;}
-.period .t{font-size:12.5px;color:var(--ink2);margin-top:1px;}
 .link{border:0;background:none;color:var(--acc);font-size:13px;font-weight:500;padding:14px 2px 0;cursor:pointer;}
 
 /* 한눈에 보기 */
@@ -138,7 +144,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .gl.b{color:var(--b);} .gl.l{color:var(--l);} .gl.d{color:var(--d);}
 .gc,.gm{background:var(--field);border-radius:16px;padding:10px 11px;min-height:48px;}
 .gc{display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:14px;}
-.gc b{font-weight:500;} .gc small{font-size:12px;color:var(--ink2);}
+.gc b{font-weight:500;}
 .gm{font-size:14.5px;line-height:1.55;} .gm ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;}
 .gm li.role{border-radius:8px;padding:0 5px;}
 .gm li .tag{font-size:10px;margin-left:4px;}
@@ -146,6 +152,119 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .gc.today,.gm.today{background:var(--acc-s);}
 .goff{display:grid;place-items:center;text-align:center;padding:12px 8px;border:2px solid var(--yl);border-radius:16px;
   background:var(--yl-s);color:var(--yl-t);font-size:14px;font-weight:500;line-height:1.5;}
+
+/* ── 윈도우 메모장 모드 (16:9 한 화면 자동 맞춤) ── */
+.memo-view{display:none;}
+.memox-label{display:none;}
+body.memo-mode{height:100dvh;overflow:hidden;}
+body.memo-mode .nav,
+body.memo-mode .striprow,
+body.memo-mode .detail,
+body.memo-mode .wk,
+body.memo-mode .foot{display:none;}
+body.memo-mode .wrap{
+  max-width:none;height:100dvh;
+  padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;
+}
+body.memo-mode header{flex:none;}
+body.memo-mode .memo-view{
+  display:flex;flex-direction:column;flex:1;min-height:0;
+  margin-top:10px;
+}
+.memo-view.morph{
+  display:block !important;
+  position:fixed;z-index:30;margin:0 !important;
+  overflow:hidden;
+  background:var(--card);
+  box-shadow:0 24px 60px rgba(0,0,0,.28);
+  transition:left .6s var(--ease),top .6s var(--ease),width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease),background .4s;
+}
+.memo-view.morph .memox-label{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:14px;font-weight:500;color:var(--ink);
+  opacity:1;transition:opacity .25s .3s;
+}
+.memo-view.morph.open .memox-label{opacity:0;transition:opacity .15s;}
+.memo-view.morph .np-win{
+  position:absolute;left:0;top:0;box-shadow:none;
+  opacity:0;transition:opacity .2s;
+}
+.memo-view.morph.open .np-win{
+  opacity:1;transition:opacity .35s .2s;
+}
+
+.np-win{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  background:#FFFFFF;color:#000000;
+  border:1px solid #7A7A7A;border-radius:2px;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);
+  overflow:hidden;
+  font-family:"Malgun Gothic","맑은 고딕","Gulim","Apple SD Gothic Neo",sans-serif;
+}
+.np-title{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  background:#FFFFFF;border-bottom:1px solid #E5E5E5;
+  height:32px;padding:0 0 0 10px;user-select:none;
+}
+.np-title-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;color:#111;}
+.np-title-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.np-winctrl{display:flex;height:100%;flex:none;}
+.np-winctrl button{
+  width:42px;height:100%;border:0;background:transparent;color:#222;
+  display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1;
+}
+.np-winctrl button:hover{background:#E5E5E5;}
+.np-winctrl button.np-x:hover{background:#E81123;color:#FFF;}
+
+.np-menu{
+  flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px;
+  background:#FFFFFF;border-bottom:1px solid #D9D9D9;
+  padding:2px 6px;font-size:12.5px;color:#111;user-select:none;
+}
+.np-menu button{
+  border:1px solid transparent;background:transparent;color:#111;
+  padding:4px 8px;border-radius:2px;cursor:pointer;font-size:12.5px;line-height:1.2;
+}
+.np-menu button:hover{background:#E5F3FF;border-color:#CCE8FF;}
+.np-menu button:active{background:#CCE8FF;}
+.np-sep{width:1px;height:16px;background:#DCDCDC;margin:0 4px;}
+.np-spacer{flex:1;}
+
+.np-paper{
+  flex:1;min-height:0;overflow:auto;
+  background:#FFFFFF;color:#000000;
+  padding:16px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  font-size:48px;
+  line-height:1.28;
+  letter-spacing:-.025em;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.np-block{margin:0 0 .42em;}
+.np-block:last-child{margin-bottom:0;}
+.np-hd{
+  font-weight:700;
+  color:#000000;
+  line-height:1.18;
+  margin-bottom:.08em;
+}
+.np-inline{
+  white-space:pre-wrap;
+  word-spacing:.18em;
+}
+.np-empty{color:#767676;font-size:.82em;}
+
+.np-status{
+  flex:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:#F0F0F0;border-top:1px solid #D7D7D7;
+  padding:4px 12px;font-size:12px;color:#333;user-select:none;
+}
+.np-status-r{display:flex;align-items:center;gap:14px;}
+.np-status-r span{border-left:1px solid #D0D0D0;padding-left:12px;}
+.np-status-r span:first-child{border-left:0;padding-left:0;}
 
 /* 상태 / 푸터 */
 .state{background:var(--card);border-radius:var(--r);padding:22px;font-size:14.5px;line-height:1.7;color:var(--ink2);}
@@ -170,10 +289,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #setx input:focus{border-color:var(--acc);}
 .pair{display:flex;gap:10px;} .pair>div{flex:1;}
 .pair label{margin-top:18px;}
-.trow{display:flex;align-items:center;gap:10px;margin-top:8px;}
-.trow span{flex:0 0 38%;font-size:14px;font-weight:500;overflow-wrap:anywhere;}
-.trow input{padding:10px 14px;font-size:14px;}
-.hint{margin-top:10px !important;color:var(--ink3) !important;}
 .acts{display:flex;gap:10px;margin-top:24px;}
 .acts button{flex:1;height:50px;border:0;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;}
 .acts .cancel{background:var(--field);} .acts .go{background:var(--acc);color:var(--on-acc);}
@@ -207,7 +322,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .cd:active{transform:scale(.92);}
 .cd.today{background:var(--acc-s);color:var(--acc);font-weight:700;}
 .cd.on{background:var(--acc);color:var(--on-acc);font-weight:700;}
-.sd{font-size:clamp(12px,3.7vw,15px);}
 
 /* 로딩 스켈레톤 */
 .sk{background:linear-gradient(90deg,var(--sk1) 30%,var(--sk2) 50%,var(--sk1) 70%);background-size:300% 100%;}
@@ -219,18 +333,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @keyframes enter{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.96);}to{opacity:1;transform:none;}}
 @keyframes num{from{opacity:0;transform:translate(calc(var(--dx)*.4),8px);}to{opacity:1;transform:none;}}
 @keyframes shimmer{from{background-position:100% 0;}to{background-position:0 0;}}
-/* 항상 재생 */
-  .gc,.gm,.gl{animation:enter .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms);}
-  .meal,.tt,.sd{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms);}
-  .period{animation:enter .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms + 180ms);}
-  .pop{animation:num .45s cubic-bezier(.2,.8,.2,1);}
-  .sk{animation:shimmer 1.4s linear infinite;}
+.gc,.gm,.gl{animation:enter .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms);}
+.meal,.tt,.sd{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms);}
+.period{animation:enter .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms + 180ms);}
+.pop{animation:num .45s cubic-bezier(.2,.8,.2,1);}
+.sk{animation:shimmer 1.4s linear infinite;}
 
 /* 배경 블러 하나 */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
 .bg i{position:absolute;left:50%;top:38%;width:min(70vmin,560px);height:min(56vmin,440px);
   margin:calc(min(56vmin,440px)/-2) 0 0 calc(min(70vmin,560px)/-2);border-radius:50%;
-  background:radial-gradient(circle at 30% 50%,var(--g1) 0,transparent 62%),radial-gradient(circle at 72% 52%,var(--g2) 0,transparent 60%);
+  background:radial-gradient(circle at 30% 50%,var(--g1) 0,transparent 70%),radial-gradient(circle at 72% 52%,var(--g2) 0,transparent 67%);
   filter:blur(70px);opacity:.38;}
 @media (prefers-color-scheme:dark){.bg i{opacity:.32;}}
 @keyframes drift{from{transform:translate(-3vmin,-1vmin) rotate(-4deg);}to{transform:translate(3vmin,2vmin) rotate(4deg);}}
@@ -243,9 +356,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 
   <header>
     <div class="bar">
-      <button class="cap" id="calBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/></svg><span>달력</span></button>
+      <button class="cap" id="calBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/></svg>
+        <span>달력</span>
+      </button>
       <div class="school"><b id="schoolName">인천진산과학고등학교</b></div>
-      <button class="cap" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="설정"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>설정</span></button>
+      <div class="bar-r">
+        <button class="cap cap-memo" id="memoBtn" type="button" aria-pressed="false" aria-label="메모장 크게 보기 모드 전환" title="메모장 크게 보기">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span>메모</span>
+        </button>
+        <button class="cap" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="설정">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          <span>설정</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -265,6 +390,52 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   </div>
 
   <section class="detail" id="detail"></section>
+
+  <!-- 윈도우 메모장 크게 보기 모드 -->
+  <section class="memo-view" id="memoView" aria-label="메모장 모드 급식표">
+    <div class="memox-label" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      <span>메모</span>
+    </div>
+    <div class="np-win">
+      <div class="np-title">
+        <div class="np-title-l">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="3" y="2" width="14" height="16" rx="1.5" fill="#E8F4FD" stroke="#2B7CD3" stroke-width="1.4"/>
+            <path d="M3 5.5h14" stroke="#2B7CD3" stroke-width="1.4"/>
+            <path d="M6 9h8M6 12h8M6 15h5" stroke="#4A5568" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span id="npTitleText">급식.txt</span>
+        </div>
+        <div class="np-winctrl">
+          <button type="button" id="npMin" title="원래 화면으로" aria-label="원래 화면으로">—</button>
+          <button type="button" id="npClose" class="np-x" title="메모장 닫기" aria-label="메모장 닫기">✕</button>
+        </div>
+      </div>
+      <div class="np-menu" role="toolbar" aria-label="메모장 메뉴">
+        <button type="button" id="npPrev">◀ 이전 날</button>
+        <button type="button" id="npToday">오늘</button>
+        <button type="button" id="npNext">다음 날 ▶</button>
+        <span class="np-sep"></span>
+        <button type="button" id="npFit">자동맞춤</button>
+        <button type="button" id="npZoomOut">A-</button>
+        <button type="button" id="npZoomIn">A+</button>
+        <span class="np-sep"></span>
+        <button type="button" id="npCopy">복사</button>
+        <span class="np-spacer"></span>
+        <button type="button" id="npExit">원래 보기</button>
+      </div>
+      <div class="np-paper" id="npPaper"></div>
+      <div class="np-status">
+        <span id="npStatusL">준비</span>
+        <div class="np-status-r">
+          <span id="npZoomLbl">자동맞춤</span>
+          <span>Windows (CRLF)</span>
+          <span>UTF-8</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="wk" id="wk">
     <button class="wide" id="wkOpen" type="button" disabled aria-expanded="false" aria-controls="wkPanel">
@@ -299,16 +470,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <div class="calx-label"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>설정</span></div>
   <div class="calx-in" id="setIn">
     <h3>설정</h3>
-    <p>학교 이름으로 찾아서 저장해 둬. 학년·반을 넣으면 시간표까지 같이 나와.</p>
+    <p>학교 이름으로 저장</p>
     <label for="inName">학교 이름</label>
     <input id="inName" type="text" placeholder="인천진산과학고등학교">
     <div class="pair">
       <div><label for="inGrade">학년</label><input id="inGrade" type="text" inputmode="numeric" placeholder="1"></div>
       <div><label for="inClass">반</label><input id="inClass" type="text" inputmode="numeric" placeholder="3"></div>
     </div>
-    <label>과목별 선생님</label>
-    <p>나이스는 선생님 이름을 제공하지 않아서, 직접 적어 두면 시간표에 같이 표시돼.</p>
-    <div id="teacherBox"></div>
     <div class="acts">
       <button type="button" class="cancel" id="dlgCancel">취소</button>
       <button type="button" class="go" id="dlgSave">저장하고 불러오기</button>
@@ -332,7 +500,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   var cfg = load();
   var weekOffset = 0;
   var hideAllergy = cfg.hideAllergy !== false;
-  var selected = null;          // 선택한 날짜 (YYYYMMDD)
+  var memoMode = !!cfg.memoMode;
+  var memoScale = cfg.memoScale || 100; // 100 = 한 화면 자동맞춤
+  var selected = null;
   var mealMap = {}, ttMap = {}, offMap = {}, ttFailed = false, dir = 0, runId = 0;
 
   var el = {
@@ -354,14 +524,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     calx: document.getElementById("calx"),
     calIn: document.getElementById("calIn"),
     calBg: document.getElementById("calBg"),
-    teacherBox: document.getElementById("teacherBox"),
-    sw: document.getElementById("allergySw")
+    sw: document.getElementById("allergySw"),
+    memoBtn: document.getElementById("memoBtn"),
+    memoView: document.getElementById("memoView"),
+    npWin: document.querySelector("#memoView .np-win"),
+    npTitleText: document.getElementById("npTitleText"),
+    npPaper: document.getElementById("npPaper"),
+    npStatusL: document.getElementById("npStatusL"),
+    npZoomLbl: document.getElementById("npZoomLbl")
   };
 
   /* ── 저장소 ── */
   function load(){
-    var d = {schoolName:"인천진산과학고등학교", teachers:{}, subjects:[], office:"", code:"",
-             grade:"", classNm:"", hideAllergy:true};
+    var d = {schoolName:"인천진산과학고등학교", office:"", code:"",
+             grade:"", classNm:"", hideAllergy:true, memoMode:false, memoScale:100};
     try{
       var raw = localStorage.getItem("mealweek");
       if(raw){ var p = JSON.parse(raw); for(var k in p) d[k] = p[k]; }
@@ -415,98 +591,160 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   }
   function kcal(v){ return v ? String(v).replace(/\s*Kcal/i," kcal") : ""; }
 
-  /* 메인 · 국 · 디저트. 메뉴 이름으로 고르고, 밥과 김치는 빼 둔다. */
+  /* ── 개선된 메뉴 역할 판별 알고리즘 (메인 · 국/찌개/탕/스프/죽 · 디저트) ── */
   function dishParts(s){
     var notes = [];
     var core = String(s).replace(/[(（]([^)）]*)[)）]/g, function(_, inner){
-      if(!/^\s*\d{1,2}(?:\s*[.·,]\s*\d{1,2})*\s*\.?\s*$/.test(inner)) notes.push(inner);
+      var t = inner.trim();
+      if(!/^\d{1,2}(?:\s*[.·,]\s*\d{1,2})*\.?$/.test(t) && !/^(국산|국내산|수입산|완제품|자율|선택|추가)$/.test(t)){
+        notes.push(t);
+      }
       return "";
     });
-    core = core.replace(/^\*+/,"").replace(/\s+/g,"").trim();
+    core = core.replace(/^[*★☆♥♡#◈※ㆍ·]+|[*★☆♥♡#◈※]+$/g,"").replace(/\s+/g,"").trim();
     return {core:core, blob:(core + notes.join("")).replace(/\s+/g,"")};
   }
+
   function hasProtein(n){
-    return /닭|치킨|오리|돼지|소고기|쇠고기|갈비|삼겹|목살|등심|안심|사태|동파|베이컨|소시지|스팸|고등어|갈치|오징어|낙지|새우|해물|연어|장어|코다리|임연수|조기(?!밥)|삼치|가자미|아귀|문어|쭈꾸미|골뱅이|전복|게살|꽃게|관자|조개|순대|곱창|너겟|폭립|돈육|돈까|참치|훈제|장각|한우|우삼겹|항정|차돌|파닭/.test(n);
+    if(/젓$|젓갈$|액젓/.test(n)) return false;
+    return /닭|치킨|오리|돼지|소고기|쇠고기|한우|갈비|삼겹|목살|등심|안심|사태|동파|베이컨|소시지|소세지|쏘야|스팸|고등어|갈치|오징어|낙지|새우|해물|연어|장어|코다리|임연수|조기(?!밥)|삼치|가자미|동태|명태|꽁치|아귀|문어|쭈꾸미|주꾸미|골뱅이|전복|게살|꽃게|관자|조개|바지락|홍합|순대|곱창|막창|너겟|텐더|폭립|돈육|돈까|돈가|참치|훈제|장각|우삼겹|항정|차돌|파닭|장조림|미트|비프|포크|함박|떡갈비/.test(n);
   }
-  /* 빵·과자 이름에 치킨, 샐러드가 들어 있어도 디저트로 본다. 감바스+바게트처럼 요리에 곁들인 빵은 빼 둔다. */
+
   function isBakedDessert(n){
-    if(/[+&／/]/.test(n) && /감바스|스테이크|까스|카츠|돈까|탕수|강정|구이|찜|볶음/.test(n)) return false;
+    if(/[+&／/]/.test(n) && /감바스|스테이크|까스|카츠|돈까|돈가|탕수|강정|구이|찜|볶음|파스타|스파게티|스프|수프|샐러드/.test(n)) return false;
     if(/꽃빵/.test(n)) return false;
-    return /모닝빵|식빵|바게트|스콘|머핀|와플|도넛|도너츠|크루아상|크로와상|베이글|카스테라|붕어빵|호떡|츄러스|츄이스티|파배기|패스추리|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|토스트|빵$/.test(n);
+    return /모닝빵|식빵|바게트|스콘|머핀|와플|도넛|도너츠|크루아상|크로와상|소금빵|크로플|베이글|카스테라|붕어빵|호떡|츄러스|츄이스티|파배기|패스추리|페이스트리|마들렌|휘낭시에|에클레어|슈크림|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|토스트|팬케이크|핫케이크|빵$/.test(n);
   }
+
   function isKimchiSide(n){
-    if(!/(김치|깍두기|겉절이|석박지|동치미|오이소박이|나박김치)/.test(n)) return false;
-    if(/(찌개|찌게|국(?!수)|탕(?!수)|우동|라면|짬뽕|수제비|칼국수|쌀국수|덮밥|볶음밥|알밥|비빔밥)/.test(n)) return false;
-    if(/(볶음|찜|튀김|까스|카츠|스테이크|함박)/.test(n) && hasProtein(n)) return false;
+    if(!/(김치|깍두기|겉절이|석박지|동치미|오이소박이|나박김치|파김치|총각김치|열무김치|백김치|물김치)/.test(n)) return false;
+    if(/(찌개|찌게|국(?!수)|탕(?!수)|우동|라면|짬뽕|수제비|칼국수|쌀국수|덮밥|볶음밥|알밥|비빔밥|전$|만두|김치말이)/.test(n)) return false;
+    if(/(볶음|찜|튀김|까스|카츠|스테이크|함박|두부김치)/.test(n) && (hasProtein(n) || /두부김치/.test(n))) return false;
     return true;
   }
+
   function isPlainRice(n){
-    return /밥$/.test(n) && !/비빔|볶음|덮|김밥|초밥|국밥|알밥/.test(n);
+    if(/비빔|볶음|덮|김밥|초밥|주먹밥|국밥|알밥|영양밥|곤드레|전복밥|굴밥|나물밥|카레|하이라이스|오므라이스/.test(n)) return false;
+    return /밥$/.test(n);
   }
+
   function isCondiment(n){
-    if(/[+\/](?:소스|양념|고추장|쌈장)$/.test(n)) return false;
-    return /(?:소스|고추장|쌈장|양념장|드레싱)$/.test(n);
+    if(/[+&／/](?:소스|양념|고추장|쌈장|드레싱|잼|버터|케첩)$/.test(n)) return false;
+    return /(?:소스|고추장|쌈장|양념장|드레싱|초고추장|케첩|머스타드|와사비|마요네즈|타르타르)$/.test(n);
   }
-  function markRoles(list){
-    var items = list.map(function(name){
+
+  function isSeaweedOrBanchan(n){
+    if(/^(?:조미김|구이김|김구이|돌김|파래김|재래김|도시락김|김자반|김가루)$/.test(n)) return true;
+    if(/젓$|젓갈$|단무지|피클|장아찌|무말랭이|진미채|멸치볶음|어묵볶음|오뎅볶음|감자채볶음|호박볶음|애호박볶음|버섯볶음|느타리볶음|미역줄기|콩자반|연근조림|우엉조림|감자조림|두부조림|메추리알조림|어묵조림|멸치조림|콩조림/.test(n)) return true;
+    return false;
+  }
+
+  function isNoodleSoup(b){
+    return /(칼국수|쌀국수|잔치국수|초계국수|우동|라면|짬뽕|수제비|물냉면|냉면|메밀소바|온모밀|국밥|김치말이국수)/.test(b) && !/비빔|볶음|쫄/.test(b);
+  }
+
+  function markRoles(list, slotCode){
+    var hasPlainRice = list.some(function(name){ return isPlainRice(dishParts(name).core); });
+    var total = list.length;
+
+    var items = list.map(function(name, idx){
       var p = dishParts(name), n = p.core, b = p.blob;
       var soup = 0, main = 0, dessert = 0, soupLabel = "국";
-      if(!isKimchiSide(n) && !isPlainRice(n) && !isCondiment(n)){
-        if(/찌개|찌게|전골|짜글이/.test(b)){ soup = 5; soupLabel = "찌개"; }
-        else if(/스프|수프/.test(b)){ soup = 5; soupLabel = "스프"; }
-        else if(/탕/.test(b) && !/탕수|그라탕|탕평/.test(b)){ soup = 5; soupLabel = "탕"; }
-        else if(/육개장/.test(b)){ soup = 5; soupLabel = "국"; }
-        else if(/죽/.test(n) && !/죽순/.test(n)){ soup = 5; soupLabel = "죽"; }
-        else if(/국/.test(b.replace(/중국|태국|미국|영국|프랑스|독일/g,"")) && !/국수|떡볶/.test(b)){ soup = 5; soupLabel = "국"; }
-        else if(/(칼국수|쌀국수|잔치국수|초계국수|우동|라면|짬뽕|수제비)/.test(b) && !/비빔|볶음|쫄/.test(b)){ soup = 4.5; soupLabel = "국"; }
+      var isNoodle = isNoodleSoup(b);
+      var isPorridge = /죽$/.test(n) && !/죽순/.test(n);
+      var isMainSoupException = /닭볶음탕|닭도리탕/.test(b);
 
-        if(/요구르트|요거트|요거|요플레|야쿠르트|유산균|액티비아/.test(b)) dessert = 5;
-        else if(/주스|쥬스|에이드|스무디|라떼|식혜|수정과|두유|비타500|미닛메이드|조이애플|트로피컬|소다|라이블리|시트러스/.test(b)) dessert = 5;
-        else if(/음료/.test(b)) dessert = 4.5;
-        else if(/우유/.test(b) && !/튀김|볶음|구이|조림|국|찌개|탕/.test(n)) dessert = 5;
-        else if(/케이크|케익|쿠키|타르트|푸딩|아이스크림|빙수|마카롱|도넛|도너츠|와플|붕어빵|호떡|카스테라|브라우니|머핀|스콘|크루아상|크로와상|베이글|과자|스낵|초콜릿|초코볼|초코샌드|젤리|젤라또|젤라토|쁘띠첼|사탕|캔디|빼빼로|빼로|웨하스|양갱|약과|한과|인절미|경단|모나카|모카번|설기|시루떡|꿀떡|백설기|증편|찰떡|빵$|츄러스|츄이스티|파이|토스트|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|새우칩|바게트|모닝빵|파배기|아이스슈|비스킷|꿀호두|허니꿀/.test(b) && !/꽃빵/.test(n)) dessert = 5;
-        else if(/떡$/.test(n) && !/떡볶|떡갈비|떡국|소떡/.test(n)) dessert = 4.5;
-        else if(/(바나나|사과|귤|오렌지|포도|딸기|수박|참외|멜론|메론|키위|단감|홍시|감귤|밀감|한라봉|샤인머스캣|머스캣|망고|파인애플|복숭아|자두|체리|블루베리|황금향|천혜향|레드향|석류|자몽|청포도|거봉|골드키위|참다래|라즈베리|무화과|애플망고)/.test(b)) dessert = 4.5;
-        else if(/우리매실|매실음료|매실차|마시는샐러드/.test(b)) dessert = 4.5;
+      if(!isKimchiSide(n) && !isPlainRice(n) && !isCondiment(n) && !isSeaweedOrBanchan(n)){
+        /* 1. 국 · 찌개 · 탕 · 스프 · 죽 점수 */
+        if(!isMainSoupException){
+          var cleanForGuk = b.replace(/중국|태국|미국|영국|프랑스|독일|한국|국산|국내|만국|천국|국화/g,"");
+          if(/찌개$|찌게$|전골$|짜글이$/.test(n)){ soup = 6.2; soupLabel = "찌개"; }
+          else if(/찌개|찌게|전골|짜글이|청국장/.test(b)){ soup = 5.4; soupLabel = "찌개"; }
+          else if(/스프$|수프$|포타주|차우더/.test(n)){ soup = 6.0; soupLabel = "스프"; }
+          else if(/스프|수프/.test(b)){ soup = 5.2; soupLabel = "스프"; }
+          else if(/탕$/.test(n) && !/탕수|그라탕|탕평|사탕|설탕|탕후루/.test(n)){ soup = 6.0; soupLabel = "탕"; }
+          else if(/탕/.test(b) && !/탕수|그라탕|탕평|사탕|설탕|탕후루|볶음탕|도리탕/.test(b)){ soup = 5.0; soupLabel = "탕"; }
+          else if(/육개장|해장국|미소시루|장국|냉국|토장국/.test(b)){ soup = 6.0; soupLabel = "국"; }
+          else if(isPorridge){ soup = 5.5; soupLabel = "죽"; }
+          else if(/국$/.test(n.replace(/중국|태국|미국|영국|프랑스|독일|한국/g,""))){ soup = 6.0; soupLabel = "국"; }
+          else if(/국/.test(cleanForGuk) && !/국수|국밥|떡볶/.test(b)){ soup = 5.0; soupLabel = "국"; }
+          else if(isNoodle){ soup = hasPlainRice ? 4.8 : 2.5; soupLabel = "국"; }
+        }
+        if(soup > 0 && idx <= 2) soup += 0.6;
 
-        if(isBakedDessert(n)) dessert = 5;
-        if(/[+&／/]/.test(n) && /바게트|모닝빵|식빵|빵/.test(n)) dessert = 0;
-        if(/스테이크|함박|스케이크/.test(n) && !isBakedDessert(n)) dessert = 0;
-        if(/무침|나물|샐러드|장아찌|피클|단무지/.test(n) && !isBakedDessert(n) && !/마시는|드링크/.test(n)) dessert = 0;
-        if(/볶음|구이|튀김|찜|찌개|국|탕|밥|조림/.test(n) && dessert && !isBakedDessert(n) && !/빵|케이크|쿠키|주스|쥬스|요구르트|요거|음료|우유|아이스크림|설기|파이|푸딩|와플|도넛|붕어빵|떡$|빼로|팝콘|오란다|프링글스|비타500/.test(b)) dessert = 0;
+        /* 2. 디저트 · 음료 점수 */
+        if(/요구르트|요거트|요거|요플레|야쿠르트|유산균|액티비아|비피더스|엔요|그릭요거트/.test(b)) dessert = 5.5;
+        else if(/주스|쥬스|에이드|스무디|라떼|식혜|수정과|두유|비타500|미닛메이드|조이애플|트로피컬|소다|쿨피스|피크닉|카프리썬|코코팜|아이스티|미숫가루|핫초코|코코아|매실음료|매실차|우리매실|마시는샐러드/.test(b)) dessert = 5.5;
+        else if(/음료|드링크/.test(b)) dessert = 4.8;
+        else if(/우유/.test(b) && !/튀김|볶음|구이|조림|국|찌개|탕|카레|크림|파스타/.test(n)) dessert = 5.5;
+        else if(/케이크|케익|쿠키|타르트|푸딩|판나코타|아이스크림|아이스바|아이스홍시|아이스망고|빙수|마카롱|도넛|도너츠|와플|붕어빵|호떡|카스테라|브라우니|머핀|스콘|크루아상|크로와상|소금빵|크로플|베이글|마들렌|휘낭시에|에클레어|슈크림|티라미수|과자|스낵|초콜릿|초코파이|초코볼|초코샌드|젤리|젤라또|젤라토|쁘띠첼|사탕|캔디|빼빼로|빼로|웨하스|양갱|약과|주악|한과|인절미|경단|모나카|모카번|설기|시루떡|꿀떡|백설기|증편|찰떡|찹쌀떡|송편|절편|바람떡|모찌|빵$|츄러스|츄이스티|파이|토스트|팬케이크|핫케이크|그래놀라|시리얼|씨리얼|오란다|프링글스|팝콘|새우칩|바게트|모닝빵|파배기|아이스슈|비스킷|꿀호두|허니꿀|탕후루/.test(b) && !/꽃빵/.test(n)) dessert = 5.4;
+        else if(/떡$/.test(n) && !/떡볶|떡갈비|떡국|소떡|가래떡구이/.test(n)) dessert = 4.6;
+        else if(/(바나나|사과|부사|귤|오렌지|포도|딸기|수박|참외|멜론|메론|키위|단감|홍시|연시|감귤|밀감|한라봉|샤인머스캣|머스캣|망고|파인애플|복숭아|자두|체리|블루베리|황금향|천혜향|레드향|석류|자몽|청포도|거봉|골드키위|참다래|라즈베리|무화과|애플망고|방울토마토|후르츠칵테일|신고배|^배$)/.test(b)) dessert = 4.8;
+
+        if(isBakedDessert(n)) dessert = Math.max(dessert, 5.2);
+        if(/[+&／/]/.test(n) && /바게트|모닝빵|식빵|빵/.test(n) && !/잼|버터|우유|치즈/.test(n)) dessert = 0;
+        if(/스테이크|함박|스케이크|돈까|돈가|카츠/.test(n) && !isBakedDessert(n)) dessert = 0;
+        if(/무침|나물|샐러드|장아찌|피클|단무지|드레싱|소스/.test(n) && !isBakedDessert(n) && !/마시는|드링크|과일샐러드/.test(n)) dessert = 0;
+        if(/볶음|구이|튀김|찜|찌개|국|탕|밥|조림/.test(n) && dessert && !isBakedDessert(n) && !/빵|케이크|쿠키|주스|쥬스|요구르트|요거|음료|우유|아이스크림|설기|파이|푸딩|와플|도넛|붕어빵|떡$|빼로|팝콘|오란다|프링글스|비타500|탕후루/.test(b)) dessert = 0;
         if(/떡$/.test(n) && hasProtein(n) && !/설기|케이크|꿀|약과|호떡|인절미|경단|빵/.test(n)) dessert = 0;
+        if(dessert > 0 && idx >= total - 2) dessert += 0.6;
 
-        if(/스테이크|함박|미트볼|까스|카츠|커틀|탕수육|꿔바로|깐풍|깐쇼|라조기|유린기|보쌈|수육|족발|불고기|제육|바비큐|바베큐|후라이드|프라이드|떡갈비|닭갈비|치킨/.test(b)) main += 5;
-        if(/구이|강정|튀김|덴푸라|바사삭/.test(b)) main += 3;
-        if(/찜/.test(b) && !/계란찜|달걀찜/.test(b)) main += 3;
-        if(/떡볶/.test(b)) main += 5;
-        else if(/볶음/.test(b)) main += hasProtein(n) ? 3 : 2;
-        if(/덮밥|비빔밥|볶음밥|알밥|오므라이스|하이라이스/.test(n)) main += 4;
-        if(/리조또|필라프|샌드위치|버거|햄버그/.test(b)) main += 4;
-        if(/카레|커리|파스타|스파게티|피자(?!설기)|마호크|통닭|닭다리|칠리새우|크림새우|너비아니|고추잡채|오믈렛|짜장면|뇨끼/.test(n)) main += 5;
-        if(/불닭/.test(n) && !/버섯|무침|나물|만두|덮밥|볶음밥|비빔밥/.test(n)) main += 5;
-        if(/파닭|콤보|멘보샤|동파육|분짜|피쉬앤칩|피시앤칩|오꼬노미야끼|오코노미야키|오코노미야끼/.test(b)) main += 5;
-        if(/꼬치/.test(n) && hasProtein(n)) main += 3;
-        if(hasProtein(n)) main += 2;
-        if(/조림/.test(n) && hasProtein(n)) main += 2;
-        if(/마라|샹궈|샤브|훠궈/.test(b)) main += 4;
-        if(/전$/.test(n)) main += 2;
-        if(/무침|나물|샐러드|장아찌|피클|단무지|김자반|멸치|진미|어묵|맛살|시금치|콩나물|냉채|야채찜/.test(n) && !/구이|찜|볶음|튀김|까스|카츠|스테이크|조림|강정|너비아니/.test(n)) main -= 5;
-        if(/계란찜|달걀찜|계란말이|계란후라이|계란프라이|스크램블|달걀후라이/.test(n)) main = 0;
-        if(/감자조림|두부조림|멸치조림|콩조림|우엉조림|메추리알조림|어묵조림/.test(n)) main = 0;
+        /* 3. 메인 메뉴 점수 */
+        if(isMainSoupException) main += 7;
+        if(/스테이크|함박|햄버그|미트볼|돈까스|돈가스|까스|카츠|커틀|탕수육|꿔바로|깐풍|깐쇼|라조기|유린기|보쌈|수육|족발|불고기|제육|바비큐|바베큐|후라이드|프라이드|크리스피|떡갈비|닭갈비|치킨|찜닭|갈비찜|아귀찜|동파육|멘보샤|칠리새우|크림새우|마요새우|훈제오리|오리로스|삼겹살|목살|항정살|우삼겹|차돌박이|소떡소떡|고추잡채|난자완스|팔보채|유산슬|너비아니/.test(b)) main += 6;
+        if(/카레|커리|파스타|스파게티|라자냐|피자(?!설기)|마호크|통닭|닭다리|닭봉|닭윙|오믈렛|짜장면|뇨끼|마라샹궈|샤브|훠궈|분짜|팟타이|야끼소바|피쉬앤칩|피시앤칩|오꼬노미야끼|오코노미야키|오코노미야끼|타코야끼|파닭|콤보/.test(b)) main += 5.5;
+        if(/떡볶/.test(b)) main += 5.5;
+        if(/리조또|필라프|그라탕|도리아|샌드위치|버거|핫도그|브리또|부리또|퀘사디아|타코/.test(b)) main += 4.8;
+        if(/덮밥|비빔밥|볶음밥|알밥|오므라이스|하이라이스|유부초밥|김밥|주먹밥|가츠동|규동|오야꼬동|부타동|텐동|치킨마요|참치마요|스팸마요/.test(n)) main += 4.8;
+        if(/불닭/.test(n) && !/버섯|무침|나물|만두|덮밥|볶음밥|비빔밥/.test(n)) main += 5.5;
+        if(/강정|튀김|덴푸라|바사삭|가라아게|고로케|크로켓|너겟|텐더|치즈스틱|춘권|만두|딤섬|동그랑땡|완자|산적/.test(b)) main += 3.5;
+        if(/구이$/.test(n)) main += 3.2; else if(/구이/.test(b)) main += 2.4;
+        if(/찜$/.test(n) && !/계란찜|달걀찜|야채찜/.test(n)) main += 3.5;
+        if(/볶음/.test(b) && !/떡볶/.test(b)) main += hasProtein(n) ? 4.0 : 1.5;
+        if(/조림/.test(n) && /(고등어|갈치|코다리|삼치|꽁치|장조림|돼지|소고기|쇠고기|닭|오리|갈비|돈육)/.test(n)) main += 4.2;
+        if(/꼬치/.test(n) && hasProtein(n)) main += 3.5;
+        if(/전$/.test(n)) main += (hasProtein(n) || /김치|해물|감자|파전|부추|동태|육전|완자/.test(n)) ? 3.5 : 2.0;
+        if(/비빔면|쫄면|막국수|비빔국수|쟁반국수|잡채$/.test(n)) main += 4.2;
+        if(hasProtein(n)) main += 2.2;
+        if(isNoodle && !hasPlainRice) main = Math.max(main, 6.2);
+
+        if(/무침|나물|샐러드|장아찌|피클|단무지|김자반|멸치|진미|어묵|맛살|시금치|콩나물|냉채|야채찜|생채|숙채/.test(n) && !/구이|찜|볶음|튀김|까스|카츠|스테이크|조림|강정|너비아니|불고기|제육/.test(n)) main -= 5;
+        if(/계란찜|달걀찜|계란말이|달걀말이|계란후라이|계란프라이|스크램블|달걀후라이|삶은계란|구운계란/.test(n)) main = 0;
         if(isBakedDessert(n)) main = 0;
-        if(soup >= 4) main = 0;
-        if(dessert >= 4 && dessert >= main) main = 0;
+        if(soup >= 4.5 && !isNoodle) main = 0;
+        if(dessert >= 4.5 && dessert >= main) main = 0;
       }
-      return {soup:soup, main:main, dessert:dessert, soupLabel:soupLabel,
-        riceDish:/비빔밥|볶음밥|덮밥|알밥/.test(n) && !/스테이크|불고기|제육|치킨|까스|카츠|갈비|함박|바비큐|후라이드|돈육|쇠고기|소고기|닭|오리/.test(n)};
+
+      return {
+        soup:soup, main:main, dessert:dessert, soupLabel:soupLabel,
+        isNoodle:isNoodle, isPorridge:isPorridge, isBaked:isBakedDessert(n),
+        riceDish:/비빔밥|볶음밥|덮밥|알밥|유부초밥|김밥|주먹밥/.test(n) && !/스테이크|불고기|제육|치킨|까스|카츠|갈비|함박|바비큐|후라이드|돈육|쇠고기|소고기|닭|오리/.test(n)
+      };
     });
-    var strong = items.some(function(it){ return it.main >= 5 && !it.riceDish; });
-    if(strong) items.forEach(function(it){ if(it.riceDish) it.main = 0; });
+
+    var strongNonRice = items.some(function(it){ return it.main >= 5.5 && !it.riceDish; });
+    if(strongNonRice) items.forEach(function(it){ if(it.riceDish) it.main = 0; });
+
+    if(!strongNonRice){
+      items.forEach(function(it){
+        if(it.isNoodle && !hasPlainRice){ it.soup = 0; it.main = Math.max(it.main, 6.2); }
+      });
+    }
+
+    var hasAnyMain = items.some(function(it){ return it.main >= 4.2; });
+    if(!hasAnyMain){
+      items.forEach(function(it, i){
+        if(it.isPorridge && !hasPlainRice){ it.soup = 0; it.main = 5.5; }
+        else if((slotCode === "1" || !hasPlainRice) && it.isBaked && /토스트|와플|팬케이크|핫케이크|크로플|베이글|크루아상|모닝빵|식빵|시리얼|씨리얼/.test(dishParts(list[i]).core)){
+          it.dessert = 0; it.main = 5.0;
+        }
+      });
+    }
+
     function labelOf(it){
-      if(it.soup >= 4 && it.soup >= it.main && it.soup >= it.dessert) return it.soupLabel;
-      if(it.dessert >= 4 && it.dessert >= it.main) return "디저트";
-      if(it.main >= 4) return "메인";
+      if(it.soup >= 4.2 && it.soup >= it.main && it.soup >= it.dessert) return it.soupLabel;
+      if(it.dessert >= 4.2 && it.dessert >= it.main) return "디저트";
+      if(it.main >= 4.2) return "메인";
       return "";
     }
     var roles = items.map(labelOf);
@@ -515,24 +753,28 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       roles.forEach(function(r, i){ if(pred(r)) a.push(i); });
       return a;
     }
+
     var soupIdx = idxs(function(r){ return r && r !== "메인" && r !== "디저트"; });
     soupIdx.sort(function(a, b){ return items[b].soup - items[a].soup || a - b; });
     soupIdx.slice(1).forEach(function(i){ roles[i] = ""; });
+
     var mainIdx = idxs(function(r){ return r === "메인"; });
     mainIdx.sort(function(a, b){ return items[b].main - items[a].main || a - b; });
     if(mainIdx.length){
-      var top = items[mainIdx[0]].main;
+      var topMain = items[mainIdx[0]].main;
       mainIdx.forEach(function(i, n){
         if(n === 0) return;
-        if(n > 2 || items[i].main < 5) roles[i] = "";
+        if(n > 1 || items[i].main < 5.5 || (topMain - items[i].main) > 2.2) roles[i] = "";
       });
     }
+
     var desIdx = idxs(function(r){ return r === "디저트"; });
     desIdx.sort(function(a, b){ return items[b].dessert - items[a].dessert || b - a; });
     desIdx.slice(2).forEach(function(i){ roles[i] = ""; });
+
     return roles;
   }
-  /* 위부터 메인, 국, 밥, 반찬, 디저트. 같은 칸 안에서는 받아온 순서를 유지한다. */
+
   function dishGroup(name, role){
     if(role === "메인") return 0;
     if(role === "디저트") return 4;
@@ -540,8 +782,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     if(/밥$/.test(dishParts(name).core)) return 2;
     return 3;
   }
-  function dishList(raw){
-    var list = dishes(raw), roles = markRoles(list), order = [], i, h = "<ul>";
+  function dishList(raw, slotCode){
+    var list = dishes(raw), roles = markRoles(list, slotCode), order = [], i, h = "<ul>";
     for(i = 0; i < list.length; i++) order.push(i);
     order.sort(function(a, b){
       return dishGroup(list[a], roles[a]) - dishGroup(list[b], roles[b]) || a - b;
@@ -637,14 +879,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
         }).sort(function(a,b){ return a.perio - b.perio; });
       });
       ttFailed = anyFail && !anyOk;
-      var seen = {}, added = false;
-      cfg.subjects.forEach(function(s){ seen[s] = 1; });
-      Object.keys(map).forEach(function(k){
-        map[k].forEach(function(p){
-          if(p.name && !seen[p.name]){ seen[p.name] = 1; cfg.subjects.push(p.name); added = true; }
-        });
-      });
-      if(added){ cfg.subjects.sort(); save(); }
       return map;
     });
   }
@@ -670,6 +904,188 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     return h + '</div></div>';
   }
 
+  /* ── 윈도우 메모장 모드 (스페이스 연속 + 16:9 한 화면 자동 최대화) ── */
+  var fitRaf = 0, memoTimer = 0, headerTimer = 0;
+  var headerEls = [el.calBtn, document.querySelector(".school"), document.querySelector(".bar-r")];
+
+  function captureHeader(){
+    return headerEls.map(function(n){ return n ? n.getBoundingClientRect() : null; });
+  }
+  function resetHeaderStyle(){
+    headerEls.forEach(function(n){
+      if(!n) return;
+      n.style.transition = "";
+      n.style.transform = "";
+    });
+  }
+  function flipHeader(oldRects){
+    clearTimeout(headerTimer);
+    headerEls.forEach(function(n){
+      if(!n) return;
+      n.style.transition = "none";
+      n.style.transform = "";
+    });
+    var newRects = headerEls.map(function(n){ return n ? n.getBoundingClientRect() : null; });
+    headerEls.forEach(function(n, i){
+      if(!n || !oldRects[i] || !newRects[i]) return;
+      var dx = oldRects[i].left - newRects[i].left;
+      var dy = oldRects[i].top - newRects[i].top;
+      if(Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5){ n.style.transition = ""; return; }
+      n.style.transform = "translate(" + dx + "px," + dy + "px)";
+    });
+    void document.body.offsetWidth;
+    requestAnimationFrame(function(){
+      headerEls.forEach(function(n){
+        if(!n || !n.style.transform) return;
+        n.style.transition = "transform .6s var(--ease)";
+        n.style.transform = "translate(0px,0px)";
+      });
+    });
+    headerTimer = setTimeout(resetHeaderStyle, 620);
+  }
+  function clearMemoMorph(){
+    el.memoView.classList.remove("morph", "open");
+    el.memoView.style.left = "";
+    el.memoView.style.top = "";
+    el.memoView.style.width = "";
+    el.memoView.style.height = "";
+    el.memoView.style.borderRadius = "";
+    el.npWin.style.width = "";
+    el.npWin.style.height = "";
+  }
+
+  function fitMemoFontSync(){
+    var p = el.npPaper;
+    if(!p || !p.clientHeight || !p.clientWidth) return;
+    p.style.overflow = "hidden";
+    var lo = 12, hi = 160;
+    while(hi - lo > 1){
+      var mid = (lo + hi) >> 1;
+      p.style.fontSize = mid + "px";
+      if(p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1){
+        lo = mid;
+      }else{
+        hi = mid;
+      }
+    }
+    var finalPx = Math.max(12, Math.round(lo * (memoScale / 100)));
+    p.style.fontSize = finalPx + "px";
+    p.style.overflow = memoScale > 100 ? "auto" : "hidden";
+    el.npZoomLbl.textContent = (memoScale === 100 ? "자동맞춤" : memoScale + "%") + " (" + finalPx + "px)";
+  }
+  function fitMemoFont(){
+    if(!memoMode) return;
+    cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(fitMemoFontSync);
+  }
+
+  function setMemoMode(on){
+    on = !!on;
+    if(on === memoMode) return;
+    clearTimeout(memoTimer);
+    cancelAnimationFrame(fitRaf);
+    if(on){
+      if(calOpened) setCal(false);
+      if(setOpened) closeSettings();
+      if(window.scrollY > 0) window.scrollTo(0, 0);
+      var oldRects = captureHeader();
+      var startRect = el.memoBtn.getBoundingClientRect();
+      memoMode = true;
+      cfg.memoMode = true;
+      save();
+      clearMemoMorph();
+      document.body.classList.add("memo-mode");
+      el.memoBtn.setAttribute("aria-pressed", "true");
+      renderMemo();
+      fitMemoFontSync();
+      var targetRect = el.memoView.getBoundingClientRect();
+      flipHeader(oldRects);
+      el.npWin.style.width = targetRect.width + "px";
+      el.npWin.style.height = targetRect.height + "px";
+      el.memoView.classList.add("morph");
+      geom(el.memoView, startRect.left, startRect.top, startRect.width, startRect.height, startRect.height / 2, true);
+      requestAnimationFrame(function(){
+        el.memoView.classList.add("open");
+        geom(el.memoView, targetRect.left, targetRect.top, targetRect.width, targetRect.height, 2);
+      });
+      memoTimer = setTimeout(function(){
+        clearMemoMorph();
+        fitMemoFont();
+      }, 620);
+    }else{
+      var oldRects2 = captureHeader();
+      var fromRect = el.memoView.getBoundingClientRect();
+      memoMode = false;
+      cfg.memoMode = false;
+      save();
+      document.body.classList.remove("memo-mode");
+      el.memoBtn.setAttribute("aria-pressed", "false");
+      resetHeaderStyle();
+      var toRect = el.memoBtn.getBoundingClientRect();
+      flipHeader(oldRects2);
+      el.npWin.style.width = fromRect.width + "px";
+      el.npWin.style.height = fromRect.height + "px";
+      el.memoView.classList.add("morph", "open");
+      geom(el.memoView, fromRect.left, fromRect.top, fromRect.width, fromRect.height, 2, true);
+      requestAnimationFrame(function(){
+        el.memoView.classList.remove("open");
+        geom(el.memoView, toRect.left, toRect.top, toRect.width, toRect.height, toRect.height / 2);
+      });
+      memoTimer = setTimeout(clearMemoMorph, 620);
+    }
+  }
+
+  function memoPlainText(){
+    var data = mealMap[selected] || {};
+    var parts = [];
+    SLOTS.forEach(function(s){
+      var row = data[s.code];
+      var list = row ? dishes(row.DDISH_NM) : [];
+      parts.push(s.label + "\n" + (list.length ? list.join("  ") : "(등록된 식단 없음)"));
+    });
+    return parts.join("\n\n");
+  }
+
+  function renderMemo(loadingMsg){
+    if(!selected) return;
+    var dt = fromYmd(selected);
+    var dateStr = dt.getFullYear() + "-" + String(dt.getMonth()+1).padStart(2,"0") + "-" + String(dt.getDate()).padStart(2,"0")
+                + " (" + DOW[dt.getDay()] + ")";
+    el.npTitleText.textContent = dateStr + " 급식.txt";
+    el.npStatusL.textContent = cfg.schoolName + " · " + (dt.getMonth()+1) + "월 " + dt.getDate() + "일 " + DOW[dt.getDay()] + "요일"
+                             + (selected === ymd(new Date()) ? " (오늘)" : "");
+
+    if(loadingMsg){
+      el.npPaper.innerHTML = '<div class="np-empty">' + esc(loadingMsg) + '</div>';
+      fitMemoFont();
+      return;
+    }
+
+    var data = mealMap[selected] || {};
+    var html = "";
+    SLOTS.forEach(function(s){
+      var row = data[s.code];
+      var list = row ? dishes(row.DDISH_NM) : [];
+      /* 메뉴 내부 공백은 줄바꿈되지 않게 묶고, 메뉴 사이는 스페이스 2칸으로 연속 배치 */
+      var line = list.map(function(item){ return esc(item).replace(/ /g, "\u00A0"); }).join("  ");
+      html += '<div class="np-block"><div class="np-hd">' + s.label + '</div>';
+      if(list.length){
+        html += '<div class="np-inline">' + line + '</div>';
+      }else{
+        html += '<div class="np-empty">(등록된 식단 없음)</div>';
+      }
+      html += '</div>';
+    });
+    el.npPaper.innerHTML = html;
+    fitMemoFont();
+  }
+
+  function stepWeekday(delta){
+    var d = fromYmd(selected);
+    do { d = addDays(d, delta); } while(d.getDay() === 0 || d.getDay() === 6);
+    goToDate(ymd(d));
+  }
+
   /* ── 렌더 ── */
   function renderHeader(mon){
     var sel = fromYmd(selected), sun = addDays(mon,6);
@@ -690,7 +1106,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       html += '<article class="meal ' + s.key + '" style="--i:' + i + '">'
            +  '<div class="m-h"><h2>' + s.label + '</h2><span class="kcal">' + (row ? kcal(row.CAL_INFO) : "") + '</span></div>';
       if(row){
-        html += dishList(row.DDISH_NM);
+        html += dishList(row.DDISH_NM, s.code);
       }else{
         html += '<div class="none">등록된 식단 없음</div>';
       }
@@ -702,20 +1118,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     if(cfg.grade && cfg.classNm) html += '<span class="chip">' + esc(cfg.grade) + '학년 ' + esc(cfg.classNm) + '반</span>';
     html += '</div>';
     if(!cfg.grade || !cfg.classNm){
-      html += '<div class="none">설정에서 학년과 반을 넣으면 시간표가 여기에 나와.</div>'
-           +  '<button class="link" type="button" data-settings>설정 열기</button>';
+      html += '<div class="none">설정에서 학년과 반을 입력하여 시간표 보기</div>'
+           +  '<button class="link" type="button" data-settings>설정</button>';
     }else if(ttFailed){
-      html += '<div class="none">시간표를 불러오지 못했어. 학년·반을 다시 확인해 봐.</div>';
+      html += '<div class="none">시간표를 불러올 수 없음</div>';
     }else{
       var list = ttMap[selected] || [];
       if(!list.length){
-        html += '<div class="none">이 날은 등록된 시간표가 없어.</div>';
+        html += '<div class="none">등록된 시간표 없음</div>';
       }else{
         html += '<div class="periods">';
         list.forEach(function(p, i){
-          var t = cfg.teachers[p.name];
           html += '<div class="period" style="--i:' + i + '"><span class="n">' + p.perio + '</span><div>'
-               +  '<div class="s">' + esc(p.name) + '</div>' + (t ? '<div class="t">' + esc(t) + '</div>' : '')
+               +  '<div class="s">' + esc(p.name) + '</div>'
                +  '</div></div>';
         });
         html += '</div>';
@@ -723,6 +1138,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     }
     html += '</section>';
     el.detail.innerHTML = html;
+    if(memoMode) renderMemo();
   }
 
   var curDays = [], curMon = null;
@@ -742,7 +1158,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     if(el.wk.classList.contains("open")) renderOverview();
   }
 
-  /* 쉬는 날 이름 (없으면 빈 문자열) */
   function offLabel(k){
     if(offMap[k]) return offMap[k];
     if(Object.keys(mealMap).length && !mealMap[k] && cfg.grade && cfg.classNm && !ttFailed
@@ -770,18 +1185,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 
     var html = '<div class="wk-scroll"><div class="wk-inner" style="--n:' + days.length + '">';
 
-    /* 시간표 (위) */
     html += '<section class="wk-card"><h2>시간표';
     if(cfg.grade && cfg.classNm) html += '<span class="chip">' + esc(cfg.grade) + '학년 ' + esc(cfg.classNm) + '반</span>';
     html += '</h2>';
     var maxP = 0;
     days.forEach(function(d){ (ttMap[ymd(d)] || []).forEach(function(p){ if(p.perio > maxP) maxP = p.perio; }); });
     if(!cfg.grade || !cfg.classNm){
-      html += '<div class="none">설정에서 학년과 반을 넣으면 시간표가 여기에 나와.</div><button class="link" type="button" data-settings>설정 열기</button>';
+      html += '<div class="none">설정에서 학년과 반을 입력하여 시간표 보기</div><button class="link" type="button" data-settings>설정 열기</button>';
     }else if(ttFailed){
-      html += '<div class="none">시간표를 불러오지 못했어. 학년·반을 다시 확인해 봐.</div>';
+      html += '<div class="none">시간표를 불러올 수 없음</div>';
     }else if(!maxP){
-      html += '<div class="none">이 주에는 등록된 시간표가 없어.</div>';
+      html += '<div class="none">등록된 시간표 없음</div>';
     }else{
       html += '<div class="wk-grid">' + head();
       for(var r=1; r<=maxP; r++){
@@ -793,17 +1207,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
         for(var r2=1; r2<=maxP; r2++){
           var hit = null;
           (ttMap[k] || []).forEach(function(p){ if(p.perio === r2) hit = p; });
-          var t = hit && cfg.teachers[hit.name];
           html += '<div class="gc' + (k === todayKey ? ' today' : '') + '" style="grid-column:' + (i+2) + ';grid-row:' + (r2+1)
                +  ';--i:' + r2 + '">'
-               +  (hit ? '<b>' + esc(hit.name) + '</b>' + (t ? '<small>' + esc(t) + '</small>' : '') : '<em>—</em>') + '</div>';
+               +  (hit ? '<b>' + esc(hit.name) + '</b>' : '<em>—</em>') + '</div>';
         }
       });
       html += '</div>';
     }
     html += '</section>';
 
-    /* 급식 (아래) */
     html += '<section class="wk-card"><h2>급식</h2><div class="wk-grid">' + head();
     SLOTS.forEach(function(sl, si){
       html += '<div class="gl ' + sl.key + '" style="grid-column:1;grid-row:' + (si+2) + ';--i:' + (si+1) + '">' + sl.label + '</div>';
@@ -816,7 +1228,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
         html += '<div class="gm ' + sl.key + (k === todayKey ? ' today' : '') + '" style="grid-column:' + (i+2) + ';grid-row:' + (si+2)
              +  ';--i:' + (si+1) + '">';
         if(row){
-          html += dishList(row.DDISH_NM);
+          html += dishList(row.DDISH_NM, sl.code);
         }else{
           html += '<em>—</em>';
         }
@@ -852,6 +1264,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 
   function showError(msg){
     el.detail.innerHTML = '<div class="state">' + msg + '</div>';
+    if(memoMode) renderMemo(msg.replace(/<[^>]+>/g, ""));
   }
 
   /* ── 실행 ── */
@@ -872,6 +1285,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     renderHeader(mon);
     renderStrip([0,1,2,3,4].map(function(n){ return addDays(mon,n); }));
     el.detail.innerHTML = skeleton();
+    if(memoMode) renderMemo("Loading...");
 
     resolveSchool()
       .then(function(){ return Promise.all([fetchMeals(mon), fetchTimetable(mon), fetchSchedule(mon)]); })
@@ -886,9 +1300,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       .catch(function(err){
         if(my !== runId) return;
         if(err && err.message === "NOSCHOOL"){
-          showError('<b>' + esc(cfg.schoolName) + '</b> 을(를) 찾지 못했어. 설정에서 학교 이름을 정확히 넣어 봐.');
+          showError('<b>' + esc(cfg.schoolName) + '</b> 을(를) 찾지 못함');
         }else{
-          showError('데이터를 불러오지 못했어. 인터넷 연결을 확인하고 새로고침해 줘.');
+          showError('데이터를 불러올 수 없음');
         }
       });
   }
@@ -898,12 +1312,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     document.getElementById("inName").value = cfg.schoolName;
     document.getElementById("inGrade").value = cfg.grade;
     document.getElementById("inClass").value = cfg.classNm;
-    var h = "";
-    cfg.subjects.forEach(function(s){
-      h += '<div class="trow"><span>' + esc(s) + '</span><input type="text" data-sub="' + esc(s)
-        +  '" value="' + esc(cfg.teachers[s] || "") + '" placeholder="선생님 이름"></div>';
-    });
-    el.teacherBox.innerHTML = h || '<p class="hint">학년·반을 저장하고 시간표를 불러오면 과목이 여기에 나타나.</p>';
     if(setOpened) return;
     if(calOpened) setCal(false);
     setOpened = true;
@@ -954,6 +1362,42 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     weekOffset = target; run(false);
   };
 
+  /* 메모장 모드 이벤트 */
+  el.memoBtn.onclick = function(){ setMemoMode(!memoMode); };
+  document.getElementById("npClose").onclick = function(){ setMemoMode(false); };
+  document.getElementById("npMin").onclick = function(){ setMemoMode(false); };
+  document.getElementById("npExit").onclick = function(){ setMemoMode(false); };
+  document.getElementById("npPrev").onclick = function(){ stepWeekday(-1); };
+  document.getElementById("npNext").onclick = function(){ stepWeekday(1); };
+  document.getElementById("npToday").onclick = function(){
+    var target = isWeekend() ? 1 : 0;
+    dir = weekOffset > target ? -1 : weekOffset < target ? 1 : 0;
+    weekOffset = target; run(false);
+  };
+  document.getElementById("npFit").onclick = function(){
+    memoScale = 100;
+    cfg.memoScale = memoScale; save(); fitMemoFont();
+  };
+  document.getElementById("npZoomIn").onclick = function(){
+    memoScale = Math.min(160, memoScale + 10);
+    cfg.memoScale = memoScale; save(); fitMemoFont();
+  };
+  document.getElementById("npZoomOut").onclick = function(){
+    memoScale = Math.max(60, memoScale - 10);
+    cfg.memoScale = memoScale; save(); fitMemoFont();
+  };
+  document.getElementById("npCopy").onclick = function(){
+    var txt = memoPlainText();
+    var btn = document.getElementById("npCopy");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "복사됨";
+        setTimeout(function(){ btn.textContent = "복사"; }, 1200);
+      });
+    }
+  };
+  window.addEventListener("resize", fitMemoFont);
+
   function selectDay(next){
     if(!next || next === selected) return;
     dir = next > selected ? 1 : -1;
@@ -985,7 +1429,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     renderWeek(mondayOf(new Date(), weekOffset));
   };
 
-  /* 펼치는 동안 페이지가 같이 따라 스크롤 */
   var followRaf = 0;
   function follow(mode){
     cancelAnimationFrame(followRaf);
@@ -1134,24 +1577,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   el.setBg.onclick = function(){ closeSettings(); };
   document.getElementById("dlgSave").onclick = function(){
     var n = document.getElementById("inName").value.trim();
-    if(n && n !== cfg.schoolName){ cfg.code = ""; cfg.office = ""; cfg.schoolName = n; cfg.subjects = []; }
+    if(n && n !== cfg.schoolName){ cfg.code = ""; cfg.office = ""; cfg.schoolName = n; }
     var g = document.getElementById("inGrade").value.trim();
     var c = document.getElementById("inClass").value.trim();
-    if(g !== cfg.grade || c !== cfg.classNm) cfg.subjects = [];
     cfg.grade = g; cfg.classNm = c;
-    var t = {};
-    for(var k in cfg.teachers) t[k] = cfg.teachers[k];
-    Array.prototype.forEach.call(el.teacherBox.querySelectorAll("input"), function(inp){
-      var v = inp.value.trim(), s = inp.getAttribute("data-sub");
-      if(v) t[s] = v; else delete t[s];
-    });
-    cfg.teachers = t;
     save();
     closeSettings();
     dir = 0;
     run(true);
   };
 
+  /* 초기 실행 */
+  document.body.classList.toggle("memo-mode", memoMode);
+  el.memoBtn.setAttribute("aria-pressed", String(memoMode));
   if(isWeekend()) weekOffset = 1;
   run(false);
 })();
